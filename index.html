@@ -1,0 +1,1623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MoodCook - Food Recipe App According to Mood</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #FF6B6B;
+            --secondary: #4ECDC4;
+            --dark: #292F36;
+            --light: #F7F7F7;
+            --accent: #FFE66D;
+            --happy: #FFD166;
+            --sad: #6DCEFF;
+            --angry: #EF476F;
+            --tired: #06D6A0;
+            --excited: #B16DFF;
+            --neutral: #A0A0A0;
+        }
+
+        body {
+            background-color: var(--light);
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header Styles */
+        header {
+            background-color: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: bold;
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+
+        .logo i {
+            font-size: 1.8rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 25px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        .user-actions {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .user-actions button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.2rem;
+            color: var(--dark);
+            transition: color 0.3s;
+        }
+
+        .user-actions button:hover {
+            color: var(--primary);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .user-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background-color: var(--secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            padding: 30px 0;
+            min-height: calc(100vh - 150px);
+        }
+
+        .welcome-section {
+            margin-bottom: 30px;
+        }
+
+        .welcome-section h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: var(--dark);
+        }
+
+        .welcome-section p {
+            color: #666;
+            max-width: 600px;
+        }
+
+        .mood-section {
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: var(--dark);
+        }
+
+        .mood-selector {
+            display: flex;
+            gap: 15px;
+            overflow-x: auto;
+            padding: 10px 0;
+        }
+
+        .mood-option {
+            background-color: white;
+            border-radius: 20px;
+            padding: 15px 25px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .mood-option:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .mood-option.active {
+            color: white;
+        }
+
+        .mood-option.happy.active {
+            background-color: var(--happy);
+        }
+
+        .mood-option.sad.active {
+            background-color: var(--sad);
+        }
+
+        .mood-option.angry.active {
+            background-color: var(--angry);
+        }
+
+        .mood-option.tired.active {
+            background-color: var(--tired);
+        }
+
+        .mood-option.excited.active {
+            background-color: var(--excited);
+        }
+
+        .mood-option.neutral.active {
+            background-color: var(--neutral);
+        }
+
+        .mood-icon {
+            font-size: 1.2rem;
+        }
+
+        .recipes-section {
+            margin-bottom: 40px;
+        }
+
+        .recipe-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .recipe-card {
+            background-color: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+
+        .recipe-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .recipe-image {
+            height: 180px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .recipe-info {
+            padding: 20px;
+        }
+
+        .recipe-title {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+            color: var(--dark);
+        }
+
+        .recipe-description {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+
+        .recipe-meta {
+            display: flex;
+            justify-content: space-between;
+            color: #888;
+            font-size: 0.85rem;
+        }
+
+        /* Footer Styles */
+        footer {
+            background-color: var(--dark);
+            color: white;
+            padding: 30px 0;
+            text-align: center;
+        }
+
+        .footer-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .footer-logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .footer-tagline {
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 15px;
+            margin: 15px 0;
+        }
+
+        .social-links a {
+            color: white;
+            font-size: 1.2rem;
+            transition: color 0.3s;
+        }
+
+        .social-links a:hover {
+            color: var(--accent);
+        }
+
+        .copyright {
+            font-size: 0.9rem;
+            color: #aaa;
+            margin-top: 10px;
+        }
+
+        /* Login Page Styles */
+        .login-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .login-left {
+            flex: 1;
+            background-color: var(--primary);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 40px;
+        }
+
+        .login-right {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 40px;
+            background-color: white;
+        }
+
+        .app-name {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .app-tagline {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+        }
+
+        .login-form {
+            max-width: 400px;
+            width: 100%;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .login-options {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+        }
+
+        .remember-me {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .forgot-password {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .login-button {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .login-button:hover {
+            background-color: #ff5252;
+        }
+
+        .divider {
+            text-align: center;
+            margin: 25px 0;
+            position: relative;
+        }
+
+        .divider::before {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background-color: #ddd;
+        }
+
+        .divider span {
+            background-color: white;
+            padding: 0 15px;
+            color: #666;
+        }
+
+        .social-login {
+            display: flex;
+            gap: 15px;
+        }
+
+        .social-button {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .social-button:hover {
+            background-color: #f5f5f5;
+        }
+
+        .signup-link {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 0.9rem;
+        }
+
+        .signup-link a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        /* Detail Page Styles */
+        .detail-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        .recipe-detail {
+            background-color: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .recipe-header {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .recipe-hero {
+            height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        .recipe-title-section {
+            padding: 25px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .recipe-main-title {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: var(--dark);
+        }
+
+        .recipe-meta-detail {
+            display: flex;
+            gap: 20px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .recipe-content {
+            display: flex;
+            flex-wrap: wrap;
+        }
+
+        .ingredients-section, .instructions-section {
+            flex: 1;
+            min-width: 300px;
+            padding: 25px;
+        }
+
+        .section-heading {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: var(--dark);
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--accent);
+        }
+
+        .ingredient-list {
+            list-style-type: none;
+        }
+
+        .ingredient-item {
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .ingredient-item:last-child {
+            border-bottom: none;
+        }
+
+        .ingredient-checkbox {
+            width: 18px;
+            height: 18px;
+        }
+
+        .instruction-list {
+            list-style-type: none;
+            counter-reset: instruction-counter;
+        }
+
+        .instruction-item {
+            counter-increment: instruction-counter;
+            padding: 15px 0;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            gap: 15px;
+        }
+
+        .instruction-item:last-child {
+            border-bottom: none;
+        }
+
+        .instruction-number {
+            background-color: var(--primary);
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .instruction-text {
+            flex: 1;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            padding: 25px;
+            border-top: 1px solid #eee;
+        }
+
+        .action-button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .save-button {
+            background-color: var(--accent);
+            color: var(--dark);
+        }
+
+        .share-button {
+            background-color: var(--secondary);
+            color: white;
+        }
+
+        .appreciate-button {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        /* Mood-specific recipe sections */
+        .mood-recipes {
+            display: none;
+        }
+
+        .mood-recipes.active {
+            display: block;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .nav-links {
+                gap: 15px;
+            }
+
+            .login-container {
+                flex-direction: column;
+            }
+
+            .login-left, .login-right {
+                padding: 30px 20px;
+            }
+
+            .recipe-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .mood-selector {
+                flex-wrap: wrap;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .user-actions {
+                gap: 10px;
+            }
+
+            .recipe-meta-detail {
+                flex-direction: column;
+                gap: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Home Page -->
+    <div id="home-page" class="page">
+        <header>
+            <div class="container">
+                <div class="header-content">
+                    <div class="logo">
+                        <i class="fas fa-utensils"></i>
+                        <span>MoodCook</span>
+                    </div>
+                    <div class="nav-links">
+                        <a href="#" class="active">Home</a>
+                        <a href="#">Recipes</a>
+                        <a href="#">My Mood</a>
+                        <a href="#">Shopping List</a>
+                    </div>
+                    <div class="user-actions">
+                        <button><i class="fas fa-search"></i></button>
+                        <button><i class="fas fa-shopping-cart"></i></button>
+                        <div class="user-profile">
+                            <div class="user-avatar">KV</div>
+                            <span>Keyza</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <div class="container">
+                <div class="welcome-section">
+                    <h1>Hello Keyza</h1>
+                    <p>What would you like to cook today? Select your mood and we'll suggest the perfect recipe!</p>
+                </div>
+
+                <div class="mood-section">
+                    <h2 class="section-title">Your Mood Today</h2>
+                    <div class="mood-selector">
+                        <div class="mood-option happy active" data-mood="happy">
+                            <i class="fas fa-smile mood-icon"></i>
+                            <span>Happy</span>
+                        </div>
+                        <div class="mood-option sad" data-mood="sad">
+                            <i class="fas fa-sad-tear mood-icon"></i>
+                            <span>Sad</span>
+                        </div>
+                        <div class="mood-option angry" data-mood="angry">
+                            <i class="fas fa-angry mood-icon"></i>
+                            <span>Angry</span>
+                        </div>
+                        <div class="mood-option tired" data-mood="tired">
+                            <i class="fas fa-tired mood-icon"></i>
+                            <span>Tired</span>
+                        </div>
+                        <div class="mood-option excited" data-mood="excited">
+                            <i class="fas fa-grin-stars mood-icon"></i>
+                            <span>Excited</span>
+                        </div>
+                        <div class="mood-option neutral" data-mood="neutral">
+                            <i class="fas fa-meh mood-icon"></i>
+                            <span>Neutral</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="recipes-section">
+                    <h2 class="section-title">Recommended Recipes</h2>
+                    
+                    <!-- Happy Mood Recipes -->
+                    <div id="happy-recipes" class="mood-recipes active">
+                        <div class="recipe-grid">
+                            <div class="recipe-card" onclick="showDetailPage('Pancake Ice Cream', '#FF9E6D')">
+                                <div class="recipe-image" style="background-color: #FF9E6D;">
+                                    Pancake Ice Cream
+                                </div>
+                                <div class="recipe-info">
+                                    <h3 class="recipe-title">Pancake Ice Cream</h3>
+                                    <p class="recipe-description">A delightful combination of fluffy pancakes and creamy ice cream. Perfect for a happy mood!</p>
+                                    <div class="recipe-meta">
+                                        <span><i class="fas fa-clock"></i> 25 mins</span>
+                                        <span><i class="fas fa-fire"></i> 320 cal</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="recipe-card" onclick="showDetailPage('Rainbow Smoothie Bowl', '#FFD166')">
+                                <div class="recipe-image" style="background-color: #FFD166;">
+                                    Rainbow Smoothie Bowl
+                                </div>
+                                <div class="recipe-info">
+                                    <h3 class="recipe-title">Rainbow Smoothie Bowl</h3>
+                                    <p class="recipe-description">Colorful and nutritious smoothie bowl that will brighten your day!</p>
+                                    <div class="recipe-meta">
+                                        <span><i class="fas fa-clock"></i> 10 mins</span>
+                                        <span><i class="fas fa-fire"></i> 280 cal</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="recipe-card" onclick="showDetailPage('Chocolate Fondue', '#8B4513')">
+                                <div class="recipe-image" style="background-color: #8B4513;">
+                                    Chocolate Fondue
+                                </div>
+                                <div class="recipe-info">
+                                    <h3 class="recipe-title">Chocolate Fondue</h3>
+                                    <p class="recipe-description">Rich, melted chocolate with assorted fruits for dipping. Pure joy!</p>
+                                    <div class="recipe-meta">
+                                        <span><i class="fas fa-clock"></i> 15 mins</span>
+                                        <span><i class="fas fa-fire"></i> 450 cal</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Sad Mood Recipes -->
+                    <div id="sad-recipes" class="mood-recipes">
+                        <div class="recipe-grid">
+                            <div class="recipe-card" onclick="showDetailPage('Comfort Mac & Cheese', '#FFA500')">
+                                <div class="recipe-image" style="background-color: #FFA500;">
+                                    Comfort Mac & Cheese
+                                </div>
+                                <div class="recipe-info">
+                                    <h3 class="recipe-title">Comfort Mac & Cheese</h3>
+                                    <p class="recipe-description">Creamy, cheesy pasta that feels like a warm hug on a tough day.</p>
+                                    <div class="recipe-meta">
+                                        <span><i class="fas fa-clock"></i> 20 mins</span>
+                                        <span><i class="fas fa-fire"></i> 420 cal</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="recipe-card" onclick="showDetailPage('Hearty Chicken Soup', '#DEB887')">
+                                <div class="recipe-image" style="background-color: #DEB887;">
+                                    Hearty Chicken Soup
+                                </div>
+                                <div class="recipe-info">
+                                    <h3 class="recipe-title">Hearty Chicken Soup</h3>
+                                    <p class="recipe-description">Nourishing soup to warm your soul and lift your spirits.</p>
+                                    <div class="recipe-meta">
+                                        <span><i class="fas fa-clock"></i> 40 mins</span>
+                                        <span><i class="fas fa-fire"></i> 280 cal</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="recipe-card" onclick="showDetailPage('Warm Chocolate Pudding', '#8B4513')">
+                                <div class="recipe-image" style="background-color: #8B4513;">
+                                    Warm Chocolate Pudding
+                                </div>
+                                <div class="recipe-info">
+                                    <h3 class="recipe-title">Warm Chocolate Pudding</h3>
+                                    <p class="recipe-description">Rich, comforting chocolate dessert that melts in your mouth.</p>
+                                    <div class="recipe-meta">
+                                        <span><i class="fas fa-clock"></i> 30 mins</span>
+                                        <span><i class="fas fa-fire"></i> 380 cal</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Angry Mood Recipes -->
+                    <div id="angry-recipes" class="mood-recipes">
+                        <div class="recipe-grid">
+                            <div class="recipe-card" onclick="showDetailPage('Spicy Buffalo Wings', '#FF4500')">
+                                <div class="recipe-image" style="background-color: #FF4500;">
+                                    Spicy Buffalo Wings
+                                </div>
+                                <div class="recipe-info">
+                                    <h3 class="recipe-title">Spicy Buffalo Wings</h3>
+                                    <p class="recipe-description">Fiery hot wings to channel that energy into something delicious.</p>
+                                    <div class="recipe-meta">
+                                        <span><i class="fas fa-clock"></i> 45 mins</span>
+                                        <span><i class="fas fa-fire"></i> 520 cal</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="recipe-card" onclick="showDetailPage('Zesty Salsa', '#DC143C')">
+                                <div class="recipe-image" style="background-color: #DC143C;">
+                                    Zesty Salsa
+                                </div>
+                                <div class="recipe-info">
+                                    <h3 class="recipe-title">Zesty Salsa</h3>
+                                    <p class="recipe-description">Fresh, spicy salsa with a kick to match your mood.</p>
+                                    <div class="recipe-meta">
+                                        <span><i class="fas fa-clock"></i> 15 mins</span>
+                                        <span><i class="fas fa-fire"></i> 80 cal</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="recipe-card" onclick="showDetailPage('Fiery Ramen', '#B22222')">
+                                <div class="recipe-image" style="background-color: #B22222;">
+                                    Fiery Ramen
+                                </div>
+                                <div class="recipe-info">
+                                    <h3 class="recipe-title">Fiery Ramen</h3>
+                                    <p class="recipe-description">Spicy, flavorful ramen that will make you sweat out the frustration.</p>
+                                    <div class="recipe-meta">
+                                        <span><i class="fas fa-clock"></i> 25 mins</span>
+                                        <span><i class="fas fa-fire"></i> 480 cal</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Tired Mood Recipes -->
+                    <div id="tired-recipes" class="mood-recipes">
+                        <div class="recipe-grid">
+                            <div class="recipe-card" onclick="showDetailPage('Energy Boosting Smoothie', '#32CD32')">
+                                <div class="recipe-image" style="background-color: #32CD32;">
+                                    Energy Boosting Smoothie
+                                </div>
+                                <div class="recipe-info">
+                                    <h3 class="recipe-title">Energy Boosting Smoothie</h3>
+                                    <p class="recipe-description">Nutrient-packed smoothie to recharge your batteries.</p>
+                                    <div class="recipe-meta">
+                                        <span><i class="fas fa-clock"></i> 5 mins</span>
+                                        <span><i class="fas fa-fire"></i> 220 cal</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="recipe-card" onclick="showDetailPage('Quick Avocado Toast', '#ADFF2F')">
+                                <div class="recipe-image" style="background-color: #ADFF2F;">
+                                    Quick Avocado Toast
+                                </div>
+                                <div class="recipe-info">
+                                    <h3 class="recipe-title">Quick Avocado Toast</h3>
+                                    <p class="recipe-description">Simple, nutritious toast that requires minimal effort.</p>
+                                    <div class="recipe-meta">
+                                        <span><i class="fas fa-clock"></i> 10 mins</span>
+                                        <span><i class="fas fa-fire"></i> 320 cal</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="recipe-card" onclick="showDetailPage('One-Pan Pasta', '#87CEEB')">
+                                <div class="recipe-image" style="background-color: #87CEEB;">
+                                    One-Pan Pasta
+                                </div>
+                                <div class="recipe-info">
+                                    <h3 class="recipe-title">One-Pan Pasta</h3>
+                                    <p class="recipe-description">Minimal cleanup, maximum flavor for when you're exhausted.</p>
+                                    <div class="recipe-meta">
+                                        <span><i class="fas fa-clock"></i> 20 mins</span>
+                                        <span><i class="fas fa-fire"></i> 380 cal</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Excited Mood Recipes -->
+                    <div id="excited-recipes" class="mood-recipes">
+                        <div class="recipe-grid">
+                            <div class="recipe-card" onclick="showDetailPage('Colorful Party Platter', '#FF69B4')">
+                                <div class="recipe-image" style="background-color: #FF69B4;">
+                                    Colorful Party Platter
+                                </div>
+                                <div class="recipe-info">
+                                    <h3 class="recipe-title">Colorful Party Platter</h3>
+                                    <p class="recipe-description">Vibrant assortment of snacks perfect for celebrating!</p>
+                                    <div class="recipe-meta">
+                                        <span><i class="fas fa-clock"></i> 20 mins</span>
+                                        <span><i class="fas fa-fire"></i> 280 cal</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="recipe-card" onclick="showDetailPage('Sparkling Mocktail', '#00BFFF')">
+                                <div class="recipe-image" style="background-color: #00BFFF;">
+                                    Sparkling Mocktail
+                                </div>
+                                <div class="recipe-info">
+                                    <h3 class="recipe-title">Sparkling Mocktail</h3>
+                                    <p class="recipe-description">Bubbly, refreshing drink to match your elevated mood.</p>
+                                    <div class="recipe-meta">
+                                        <span><i class="fas fa-clock"></i> 5 mins</span>
+                                        <span><i class="fas fa-fire"></i> 120 cal</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="recipe-card" onclick="showDetailPage('Funfetti Cupcakes', '#DA70D6')">
+                                <div class="recipe-image" style="background-color: #DA70D6;">
+                                    Funfetti Cupcakes
+                                </div>
+                                <div class="recipe-info">
+                                    <h3 class="recipe-title">Funfetti Cupcakes</h3>
+                                    <p class="recipe-description">Playful, colorful cupcakes that are as fun to make as they are to eat.</p>
+                                    <div class="recipe-meta">
+                                        <span><i class="fas fa-clock"></i> 35 mins</span>
+                                        <span><i class="fas fa-fire"></i> 320 cal</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Neutral Mood Recipes -->
+                    <div id="neutral-recipes" class="mood-recipes">
+                        <div class="recipe-grid">
+                            <div class="recipe-card" onclick="showDetailPage('Classic Caesar Salad', '#90EE90')">
+                                <div class="recipe-image" style="background-color: #90EE90;">
+                                    Classic Caesar Salad
+                                </div>
+                                <div class="recipe-info">
+                                    <h3 class="recipe-title">Classic Caesar Salad</h3>
+                                    <p class="recipe-description">Timeless, balanced salad that never disappoints.</p>
+                                    <div class="recipe-meta">
+                                        <span><i class="fas fa-clock"></i> 15 mins</span>
+                                        <span><i class="fas fa-fire"></i> 220 cal</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="recipe-card" onclick="showDetailPage('Simple Grilled Cheese', '#DAA520')">
+                                <div class="recipe-image" style="background-color: #DAA520;">
+                                    Simple Grilled Cheese
+                                </div>
+                                <div class="recipe-info">
+                                    <h3 class="recipe-title">Simple Grilled Cheese</h3>
+                                    <p class="recipe-description">Comforting, straightforward sandwich for a balanced day.</p>
+                                    <div class="recipe-meta">
+                                        <span><i class="fas fa-clock"></i> 10 mins</span>
+                                        <span><i class="fas fa-fire"></i> 350 cal</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="recipe-card" onclick="showDetailPage('Basic Veggie Stir Fry', '#3CB371')">
+                                <div class="recipe-image" style="background-color: #3CB371;">
+                                    Basic Veggie Stir Fry
+                                </div>
+                                <div class="recipe-info">
+                                    <h3 class="recipe-title">Basic Veggie Stir Fry</h3>
+                                    <p class="recipe-description">Healthy, simple stir fry that's easy to make and enjoy.</p>
+                                    <div class="recipe-meta">
+                                        <span><i class="fas fa-clock"></i> 20 mins</span>
+                                        <span><i class="fas fa-fire"></i> 280 cal</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <div class="container">
+                <div class="footer-content">
+                    <div class="footer-logo">MoodCook</div>
+                    <p class="footer-tagline">Food recipe app according to mood</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-facebook"></i></a>
+                        <a href="#"><i class="fab fa-pinterest"></i></a>
+                    </div>
+                    <p class="copyright">by Keyza Vexia</p>
+                    <p class="copyright">@kyzavxia</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Detail Page (Hidden by default) -->
+    <div id="detail-page" class="page" style="display: none;">
+        <header>
+            <div class="container">
+                <div class="header-content">
+                    <div class="logo">
+                        <i class="fas fa-utensils"></i>
+                        <span>MoodCook</span>
+                    </div>
+                    <div class="nav-links">
+                        <a href="#" onclick="showHomePage()">Home</a>
+                        <a href="#">Recipes</a>
+                        <a href="#">My Mood</a>
+                        <a href="#">Shopping List</a>
+                    </div>
+                    <div class="user-actions">
+                        <button><i class="fas fa-search"></i></button>
+                        <button><i class="fas fa-shopping-cart"></i></button>
+                        <div class="user-profile">
+                            <div class="user-avatar">KV</div>
+                            <span>Keyza</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="detail-container">
+            <div class="recipe-detail">
+                <div class="recipe-header">
+                    <div class="recipe-hero" id="detail-hero">
+                        <!-- Content will be filled by JavaScript -->
+                    </div>
+                    <div class="recipe-title-section">
+                        <h1 class="recipe-main-title" id="detail-title">Recipe Title</h1>
+                        <div class="recipe-meta-detail">
+                            <span><i class="fas fa-clock"></i> 25 mins</span>
+                            <span><i class="fas fa-fire"></i> 320 calories</span>
+                            <span><i class="fas fa-user-friends"></i> 2 servings</span>
+                            <span><i class="fas fa-star"></i> 4.8 (124 reviews)</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="recipe-content">
+                    <div class="ingredients-section">
+                        <h2 class="section-heading">Ingredients</h2>
+                        <ul class="ingredient-list" id="ingredient-list">
+                            <!-- Content will be filled by JavaScript -->
+                        </ul>
+                    </div>
+                    
+                    <div class="instructions-section">
+                        <h2 class="section-heading">Instructions</h2>
+                        <ol class="instruction-list" id="instruction-list">
+                            <!-- Content will be filled by JavaScript -->
+                        </ol>
+                    </div>
+                </div>
+                
+                <div class="action-buttons">
+                    <button class="action-button save-button">
+                        <i class="fas fa-bookmark"></i>
+                        Save Recipe
+                    </button>
+                    <button class="action-button share-button">
+                        <i class="fas fa-share-alt"></i>
+                        Share
+                    </button>
+                    <button class="action-button appreciate-button">
+                        <i class="fas fa-heart"></i>
+                        Appreciate
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Recipe data for different moods
+        const recipeData = {
+            happy: [
+                {
+                    title: "Pancake Ice Cream",
+                    color: "#FF9E6D",
+                    ingredients: [
+                        "1 cup all-purpose flour",
+                        "2 tablespoons sugar",
+                        "2 teaspoons baking powder",
+                        "1/2 teaspoon salt",
+                        "1 cup milk",
+                        "1 large egg",
+                        "2 tablespoons melted butter",
+                        "1 teaspoon vanilla extract",
+                        "2 scoops vanilla ice cream",
+                        "Fresh berries for topping"
+                    ],
+                    instructions: [
+                        "In a large bowl, whisk together the flour, sugar, baking powder, and salt.",
+                        "In another bowl, beat the egg, then add milk, melted butter, and vanilla extract.",
+                        "Pour the wet ingredients into the dry ingredients and stir until just combined.",
+                        "Heat a non-stick skillet over medium heat and lightly grease with butter or oil.",
+                        "Pour 1/4 cup of batter for each pancake. Cook until bubbles form on the surface, then flip.",
+                        "Stack pancakes on a plate, top with scoops of vanilla ice cream and fresh berries.",
+                        "Serve immediately and enjoy your delicious pancake ice cream!"
+                    ]
+                },
+                {
+                    title: "Rainbow Smoothie Bowl",
+                    color: "#FFD166",
+                    ingredients: [
+                        "1 frozen banana",
+                        "1/2 cup frozen mango",
+                        "1/2 cup frozen strawberries",
+                        "1/2 cup frozen blueberries",
+                        "1/2 cup spinach",
+                        "1/2 cup milk or plant-based alternative",
+                        "Toppings: sliced fruits, granola, coconut flakes"
+                    ],
+                    instructions: [
+                        "Blend banana, mango, and half the milk until smooth.",
+                        "Pour into a bowl and create the first layer.",
+                        "Blend strawberries, spinach, and remaining milk until smooth.",
+                        "Carefully pour over the first layer.",
+                        "Top with sliced fruits, granola, and coconut flakes.",
+                        "Enjoy your colorful and nutritious smoothie bowl!"
+                    ]
+                },
+                {
+                    title: "Chocolate Fondue",
+                    color: "#8B4513",
+                    ingredients: [
+                        "200g dark chocolate, chopped",
+                        "1/2 cup heavy cream",
+                        "2 tablespoons butter",
+                        "Assorted fruits (strawberries, bananas, pineapple)",
+                        "Marshmallows",
+                        "Pound cake cubes"
+                    ],
+                    instructions: [
+                        "Heat the cream in a saucepan until it just begins to simmer.",
+                        "Remove from heat and add chocolate, stirring until melted and smooth.",
+                        "Stir in butter until fully incorporated.",
+                        "Transfer to a fondue pot or serving bowl.",
+                        "Arrange fruits, marshmallows, and cake on a platter.",
+                        "Dip and enjoy the rich chocolate goodness!"
+                    ]
+                }
+            ],
+            sad: [
+                {
+                    title: "Comfort Mac & Cheese",
+                    color: "#FFA500",
+                    ingredients: [
+                        "2 cups elbow macaroni",
+                        "2 tablespoons butter",
+                        "2 tablespoons all-purpose flour",
+                        "2 cups milk",
+                        "2 cups shredded cheddar cheese",
+                        "1/2 teaspoon salt",
+                        "1/4 teaspoon black pepper",
+                        "1/4 teaspoon paprika"
+                    ],
+                    instructions: [
+                        "Cook macaroni according to package directions. Drain and set aside.",
+                        "In a saucepan, melt butter over medium heat.",
+                        "Whisk in flour and cook for 1 minute.",
+                        "Gradually whisk in milk until smooth.",
+                        "Cook, stirring constantly, until sauce thickens.",
+                        "Remove from heat and stir in cheese until melted.",
+                        "Add cooked macaroni and season with salt, pepper, and paprika.",
+                        "Stir until well combined and serve warm."
+                    ]
+                },
+                {
+                    title: "Hearty Chicken Soup",
+                    color: "#DEB887",
+                    ingredients: [
+                        "1 tablespoon olive oil",
+                        "1 onion, chopped",
+                        "2 carrots, sliced",
+                        "2 celery stalks, chopped",
+                        "2 cloves garlic, minced",
+                        "6 cups chicken broth",
+                        "2 cups cooked chicken, shredded",
+                        "1 cup egg noodles",
+                        "1 teaspoon dried thyme",
+                        "Salt and pepper to taste"
+                    ],
+                    instructions: [
+                        "Heat oil in a large pot over medium heat.",
+                        "Add onion, carrots, and celery. Cook until softened.",
+                        "Add garlic and cook for 1 minute.",
+                        "Pour in chicken broth and bring to a boil.",
+                        "Add egg noodles and cook until tender.",
+                        "Stir in chicken and thyme. Season with salt and pepper.",
+                        "Simmer for 10 minutes to allow flavors to meld.",
+                        "Serve hot and feel the comfort wash over you."
+                    ]
+                },
+                {
+                    title: "Warm Chocolate Pudding",
+                    color: "#8B4513",
+                    ingredients: [
+                        "1/2 cup granulated sugar",
+                        "1/3 cup cocoa powder",
+                        "3 tablespoons cornstarch",
+                        "1/4 teaspoon salt",
+                        "2 1/2 cups milk",
+                        "2 ounces dark chocolate, chopped",
+                        "2 teaspoons vanilla extract",
+                        "Whipped cream for serving"
+                    ],
+                    instructions: [
+                        "In a saucepan, whisk together sugar, cocoa, cornstarch, and salt.",
+                        "Gradually whisk in milk until smooth.",
+                        "Cook over medium heat, stirring constantly, until thickened.",
+                        "Remove from heat and stir in chocolate until melted.",
+                        "Stir in vanilla extract.",
+                        "Pour into serving dishes and let cool slightly.",
+                        "Top with whipped cream and serve warm."
+                    ]
+                }
+            ],
+            angry: [
+                {
+                    title: "Spicy Buffalo Wings",
+                    color: "#FF4500",
+                    ingredients: [
+                        "2 lbs chicken wings",
+                        "1/2 cup hot sauce",
+                        "1/4 cup melted butter",
+                        "1 tablespoon vinegar",
+                        "1 teaspoon garlic powder",
+                        "1/2 teaspoon cayenne pepper",
+                        "Blue cheese dressing for serving",
+                        "Celery sticks for serving"
+                    ],
+                    instructions: [
+                        "Preheat oven to 400°F (200°C).",
+                        "Place wings on a baking sheet and bake for 45-50 minutes until crispy.",
+                        "In a bowl, mix hot sauce, butter, vinegar, garlic powder, and cayenne.",
+                        "Toss baked wings in the sauce until fully coated.",
+                        "Serve with blue cheese dressing and celery sticks.",
+                        "Enjoy the fiery flavor and let the spice distract you!"
+                    ]
+                },
+                {
+                    title: "Zesty Salsa",
+                    color: "#DC143C",
+                    ingredients: [
+                        "4 large tomatoes, diced",
+                        "1/2 red onion, finely chopped",
+                        "1 jalapeño, minced",
+                        "1/4 cup cilantro, chopped",
+                        "2 tablespoons lime juice",
+                        "1 teaspoon salt",
+                        "1/2 teaspoon cumin",
+                        "Tortilla chips for serving"
+                    ],
+                    instructions: [
+                        "Combine tomatoes, onion, jalapeño, and cilantro in a bowl.",
+                        "Add lime juice, salt, and cumin. Mix well.",
+                        "Let sit for 15 minutes to allow flavors to meld.",
+                        "Serve with tortilla chips.",
+                        "The fresh, spicy flavors will help channel your energy positively."
+                    ]
+                },
+                {
+                    title: "Fiery Ramen",
+                    color: "#B22222",
+                    ingredients: [
+                        "2 packs instant ramen",
+                        "4 cups chicken or vegetable broth",
+                        "2 tablespoons gochujang (Korean chili paste)",
+                        "1 tablespoon soy sauce",
+                        "2 soft-boiled eggs",
+                        "1 cup sliced mushrooms",
+                        "2 green onions, sliced",
+                        "1 teaspoon sesame oil"
+                    ],
+                    instructions: [
+                        "Bring broth to a boil in a pot.",
+                        "Add gochujang and soy sauce, stirring to dissolve.",
+                        "Add mushrooms and cook for 5 minutes.",
+                        "Cook ramen noodles according to package directions.",
+                        "Divide noodles between bowls and pour hot broth over.",
+                        "Top with soft-boiled eggs and green onions.",
+                        "Drizzle with sesame oil and serve immediately."
+                    ]
+                }
+            ],
+            tired: [
+                {
+                    title: "Energy Boosting Smoothie",
+                    color: "#32CD32",
+                    ingredients: [
+                        "1 banana",
+                        "1/2 cup Greek yogurt",
+                        "1 tablespoon almond butter",
+                        "1 tablespoon honey",
+                        "1 cup spinach",
+                        "1/2 cup milk or plant-based alternative",
+                        "1 tablespoon chia seeds",
+                        "Ice cubes"
+                    ],
+                    instructions: [
+                        "Combine all ingredients in a blender.",
+                        "Blend until smooth and creamy.",
+                        "Pour into a glass and enjoy immediately.",
+                        "This nutrient-packed smoothie will help recharge your energy levels."
+                    ]
+                },
+                {
+                    title: "Quick Avocado Toast",
+                    color: "#ADFF2F",
+                    ingredients: [
+                        "2 slices bread",
+                        "1 ripe avocado",
+                        "1 tablespoon lemon juice",
+                        "Salt and pepper to taste",
+                        "Red pepper flakes (optional)",
+                        "2 eggs (optional)"
+                    ],
+                    instructions: [
+                        "Toast bread until golden brown.",
+                        "Mash avocado with lemon juice, salt, and pepper.",
+                        "Spread avocado mixture evenly on toast.",
+                        "Sprinkle with red pepper flakes if desired.",
+                        "For extra protein, top with a fried or poached egg.",
+                        "Enjoy this simple yet satisfying meal."
+                    ]
+                },
+                {
+                    title: "One-Pan Pasta",
+                    color: "#87CEEB",
+                    ingredients: [
+                        "8 oz pasta",
+                        "2 cups cherry tomatoes, halved",
+                        "1 onion, thinly sliced",
+                        "4 cloves garlic, sliced",
+                        "2 cups vegetable broth",
+                        "2 tablespoons olive oil",
+                        "1 teaspoon dried oregano",
+                        "Salt and pepper to taste",
+                        "Fresh basil for garnish"
+                    ],
+                    instructions: [
+                        "Combine pasta, tomatoes, onion, garlic, broth, and olive oil in a large skillet.",
+                        "Bring to a boil over high heat.",
+                        "Reduce heat and simmer, stirring occasionally, until pasta is cooked and liquid has reduced.",
+                        "Season with oregano, salt, and pepper.",
+                        "Garnish with fresh basil and serve directly from the pan.",
+                        "Minimal cleanup for maximum satisfaction!"
+                    ]
+                }
+            ],
+            excited: [
+                {
+                    title: "Colorful Party Platter",
+                    color: "#FF69B4",
+                    ingredients: [
+                        "Assorted cheeses (cheddar, brie, goat cheese)",
+                        "Crackers and bread slices",
+                        "Grapes and berries",
+                        "Sliced apples and pears",
+                        "Nuts (almonds, walnuts)",
+                        "Olives and pickles",
+                        "Sliced meats (salami, prosciutto)",
+                        "Dips (hummus, tzatziki)"
+                    ],
+                    instructions: [
+                        "Arrange cheeses on a large platter.",
+                        "Add crackers and bread around the cheeses.",
+                        "Fill empty spaces with fruits and nuts.",
+                        "Add sliced meats and olives.",
+                        "Place dips in small bowls on the platter.",
+                        "Garnish with fresh herbs if desired.",
+                        "Serve and enjoy the vibrant assortment!"
+                    ]
+                },
+                {
+                    title: "Sparkling Mocktail",
+                    color: "#00BFFF",
+                    ingredients: [
+                        "1/2 cup cranberry juice",
+                        "1/4 cup orange juice",
+                        "1 tablespoon lime juice",
+                        "Sparkling water",
+                        "Ice cubes",
+                        "Fresh mint leaves",
+                        "Sliced citrus for garnish"
+                    ],
+                    instructions: [
+                        "Fill a glass with ice cubes.",
+                        "Add cranberry juice, orange juice, and lime juice.",
+                        "Top with sparkling water.",
+                        "Gently stir to combine.",
+                        "Garnish with mint leaves and citrus slices.",
+                        "Enjoy this bubbly, refreshing drink!"
+                    ]
+                },
+                {
+                    title: "Funfetti Cupcakes",
+                    color: "#DA70D6",
+                    ingredients: [
+                        "1 1/2 cups all-purpose flour",
+                        "1 cup granulated sugar",
+                        "1 1/2 teaspoons baking powder",
+                        "1/2 teaspoon salt",
+                        "1/2 cup butter, softened",
+                        "2 eggs",
+                        "1/2 cup milk",
+                        "1 teaspoon vanilla extract",
+                        "1/4 cup rainbow sprinkles"
+                    ],
+                    instructions: [
+                        "Preheat oven to 350°F (175°C). Line a muffin tin with cupcake liners.",
+                        "In a bowl, whisk together flour, sugar, baking powder, and salt.",
+                        "Add butter, eggs, milk, and vanilla. Beat until smooth.",
+                        "Fold in rainbow sprinkles.",
+                        "Divide batter among cupcake liners.",
+                        "Bake for 18-20 minutes until a toothpick comes out clean.",
+                        "Let cool completely before frosting.",
+                        "Decorate with more sprinkles and enjoy the festive treats!"
+                    ]
+                }
+            ],
+            neutral: [
+                {
+                    title: "Classic Caesar Salad",
+                    color: "#90EE90",
+                    ingredients: [
+                        "1 large head romaine lettuce, chopped",
+                        "1/2 cup Parmesan cheese, grated",
+                        "1 cup croutons",
+                        "1/4 cup Caesar dressing",
+                        "1 tablespoon lemon juice",
+                        "Black pepper to taste",
+                        "Anchovies (optional)"
+                    ],
+                    instructions: [
+                        "Wash and dry romaine lettuce, then chop into bite-sized pieces.",
+                        "In a large bowl, combine lettuce, Parmesan cheese, and croutons.",
+                        "Drizzle with Caesar dressing and lemon juice.",
+                        "Toss gently to coat all ingredients.",
+                        "Season with black pepper to taste.",
+                        "Garnish with additional Parmesan and anchovies if desired.",
+                        "Serve immediately for the freshest taste."
+                    ]
+                },
+                {
+                    title: "Simple Grilled Cheese",
+                    color: "#DAA520",
+                    ingredients: [
+                        "4 slices bread",
+                        "4 slices cheddar cheese",
+                        "2 tablespoons butter, softened",
+                        "Tomato soup for serving (optional)"
+                    ],
+                    instructions: [
+                        "Butter one side of each bread slice.",
+                        "Place two slices, buttered side down, in a skillet over medium heat.",
+                        "Top each with two slices of cheese.",
+                        "Cover with remaining bread slices, buttered side up.",
+                        "Cook until bottom is golden brown, then flip.",
+                        "Cook until second side is golden brown and cheese is melted.",
+                        "Serve hot, with tomato soup if desired."
+                    ]
+                },
+                {
+                    title: "Basic Veggie Stir Fry",
+                    color: "#3CB371",
+                    ingredients: [
+                        "2 tablespoons vegetable oil",
+                        "2 cloves garlic, minced",
+                        "1 onion, sliced",
+                        "1 bell pepper, sliced",
+                        "1 carrot, julienned",
+                        "1 cup broccoli florets",
+                        "1 cup snap peas",
+                        "3 tablespoons soy sauce",
+                        "1 teaspoon sesame oil",
+                        "Cooked rice for serving"
+                    ],
+                    instructions: [
+                        "Heat oil in a wok or large skillet over high heat.",
+                        "Add garlic and onion, stir-fry for 1 minute.",
+                        "Add remaining vegetables and stir-fry for 4-5 minutes until crisp-tender.",
+                        "Add soy sauce and sesame oil, toss to coat.",
+                        "Cook for another minute until heated through.",
+                        "Serve over cooked rice.",
+                        "Enjoy this simple, balanced meal."
+                    ]
+                }
+            ]
+        };
+
+        // Page navigation functions
+        function showHomePage() {
+            document.getElementById('detail-page').style.display = 'none';
+            document.getElementById('home-page').style.display = 'block';
+        }
+
+        function showDetailPage(recipeTitle, color) {
+            // Find the recipe data
+            let recipe;
+            for (const mood in recipeData) {
+                recipe = recipeData[mood].find(r => r.title === recipeTitle);
+                if (recipe) break;
+            }
+            
+            if (!recipe) return;
+            
+            // Update the detail page
+            document.getElementById('detail-hero').style.backgroundColor = color;
+            document.getElementById('detail-hero').textContent = recipeTitle;
+            document.getElementById('detail-title').textContent = recipeTitle;
+            
+            // Update ingredients
+            const ingredientList = document.getElementById('ingredient-list');
+            ingredientList.innerHTML = '';
+            recipe.ingredients.forEach(ingredient => {
+                const li = document.createElement('li');
+                li.className = 'ingredient-item';
+                li.innerHTML = `
+                    <input type="checkbox" class="ingredient-checkbox">
+                    <span>${ingredient}</span>
+                `;
+                ingredientList.appendChild(li);
+            });
+            
+            // Update instructions
+            const instructionList = document.getElementById('instruction-list');
+            instructionList.innerHTML = '';
+            recipe.instructions.forEach(instruction => {
+                const li = document.createElement('li');
+                li.className = 'instruction-item';
+                li.innerHTML = `
+                    <div class="instruction-number"></div>
+                    <div class="instruction-text">${instruction}</div>
+                `;
+                instructionList.appendChild(li);
+            });
+            
+            // Show the detail page
+            document.getElementById('home-page').style.display = 'none';
+            document.getElementById('detail-page').style.display = 'block';
+        }
+
+        // Set home page as default
+        document.addEventListener('DOMContentLoaded', function() {
+            showHomePage();
+            
+            // Add event listeners to mood options
+            const moodOptions = document.querySelectorAll('.mood-option');
+            moodOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    const mood = this.getAttribute('data-mood');
+                    
+                    // Update active state
+                    moodOptions.forEach(opt => opt.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Show corresponding recipes
+                    document.querySelectorAll('.mood-recipes').forEach(section => {
+                        section.classList.remove('active');
+                    });
+                    document.getElementById(`${mood}-recipes`).classList.add('active');
+                });
+            });
+        });
+    </script>
+</body>
+</html>
